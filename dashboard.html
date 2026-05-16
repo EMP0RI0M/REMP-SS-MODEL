@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AEGIS MONITOR v2.1 // MTL COMMAND</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg: #030406;
+            --card-bg: rgba(13, 17, 23, 0.9);
+            --accent: #00f2ff;
+            --accent-glow: rgba(0, 242, 255, 0.3);
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+            --terminal-green: #4ade80;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            overflow-y: auto;
+            min-height: 100vh;
+            padding: 15px;
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(0, 242, 255, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 100% 100%, rgba(139, 92, 246, 0.05) 0%, transparent 40%);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            grid-template-rows: 50px 500px 350px;
+            gap: 15px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        header {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand h1 { 
+            font-size: 1.2rem; 
+            font-weight: 800; 
+            letter-spacing: 5px; 
+            color: var(--accent);
+            text-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            backdrop-filter: blur(12px);
+            padding: 15px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-title {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .performance-box {
+            grid-column: 1 / 2;
+            grid-row: 2 / 3;
+        }
+
+        .chart-container {
+            flex: 1;
+            position: relative;
+            min-height: 0;
+        }
+
+        .metrics-sidebar {
+            grid-column: 2 / 3;
+            grid-row: 2 / 3;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .mini-stat {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--accent);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.5rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .neural-feed-box {
+            grid-column: 1 / 2;
+            grid-row: 3 / 4;
+        }
+
+        .terminal {
+            background: #000;
+            border-radius: 8px;
+            padding: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--terminal-green);
+            flex: 1;
+            overflow-y: auto;
+            border: 1px solid #111;
+            line-height: 1.4;
+        }
+
+        .biometric-box {
+            grid-column: 2 / 3;
+            grid-row: 3 / 4;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .waveform-mini {
+            height: 45px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 4px;
+            position: relative;
+            border-left: 2px solid var(--accent);
+        }
+
+        .mini-label {
+            position: absolute;
+            top: 3px;
+            left: 5px;
+            font-size: 0.45rem;
+            font-weight: 800;
+            color: var(--text-secondary);
+        }
+
+        .btn-audit {
+            width: 100%;
+            background: var(--success);
+            color: #000;
+            border: none;
+            padding: 8px;
+            border-radius: 4px;
+            font-weight: 800;
+            font-size: 0.7rem;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: 0.2s;
+        }
+
+        .audit-result {
+            font-size: 0.65rem;
+            font-style: italic;
+            color: var(--terminal-green);
+            padding: 8px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 4px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <header>
+            <div class="brand">
+                <h1>AEGIS MONITOR <span style="font-weight:300; font-size:0.8rem; letter-spacing:1px">v2.1 MTL</span></h1>
+            </div>
+            <div style="font-family:'JetBrains Mono'; font-size:0.7rem; color:var(--text-secondary)">
+                REF: <span id="timestamp">00:00:00</span> | UPLINK: <span id="uplink-status" style="font-weight:bold">SYNCING...</span>
+            </div>
+        </header>
+
+        <!-- CENTER: MTL Performance (Multi-Line Chart) -->
+        <div class="card performance-box">
+            <div class="card-title">Multi-Task Learning Performance</div>
+            <div class="chart-container">
+                <canvas id="performanceChart"></canvas>
+            </div>
+        </div>
+
+        <!-- RIGHT: Live MTL Metrics -->
+        <div class="metrics-sidebar">
+            <div class="card">
+                <div class="card-title">Live Task Metrics</div>
+                <div class="stat-grid">
+                    <div class="mini-stat">
+                        <div class="stat-label">Stress Recall</div>
+                        <div id="m-stress" class="stat-value" style="color: #00f2ff">0.0%</div>
+                    </div>
+                    <div class="mini-stat">
+                        <div class="stat-label">Emotion Acc</div>
+                        <div id="m-emotion" class="stat-value" style="color: #10b981">0.0%</div>
+                    </div>
+                    <div class="mini-stat">
+                        <div class="stat-label">Fatigue Acc</div>
+                        <div id="m-fatigue" class="stat-value" style="color: #8b5cf6">0.0%</div>
+                    </div>
+                    <div class="mini-stat">
+                        <div class="stat-label">Anomaly Loss</div>
+                        <div id="m-anomaly" class="stat-value" style="color: #f59e0b">0.00</div>
+                    </div>
+                </div>
+            </div>
+            <div class="card" style="flex:1">
+                <div class="card-title">AI Security Audit (Guardian Engine)</div>
+                <button class="btn-audit" onclick="runAudit()">Analyze Brain Progress</button>
+                <div id="audit-result" class="audit-result">Awaiting system uplink...</div>
+            </div>
+        </div>
+
+        <!-- BOTTOM LEFT: Live Neural Feed -->
+        <div class="card neural-feed-box">
+            <div class="card-title">Live Neural Feed (Structured MTL)</div>
+            <div id="terminal" class="terminal">Syncing with Multi-Head Optimizer...</div>
+        </div>
+
+        <!-- BOTTOM RIGHT: Biometric Telemetry -->
+        <div class="card biometric-box">
+            <div class="card-title">Biometric SOC Streams</div>
+            <div class="waveform-mini" style="border-color:#00f2ff;"><div class="mini-label">EDA</div><canvas id="c-eda"></canvas></div>
+            <div class="waveform-mini" style="border-color:#10b981;"><div class="mini-label">BVP</div><canvas id="c-bvp"></canvas></div>
+            <div class="waveform-mini" style="border-color:#f59e0b;"><div class="mini-label">TEMP</div><canvas id="c-temp"></canvas></div>
+            <div class="waveform-mini" style="border-color:#8b5cf6;"><div class="mini-label">ACC</div><canvas id="c-acc"></canvas></div>
+        </div>
+    </div>
+
+    <script>
+        // Waveform Logic
+        class MiniWave {
+            constructor(id, color) {
+                this.canvas = document.getElementById(id);
+                this.ctx = this.canvas.getContext('2d');
+                this.color = color;
+                this.pts = new Array(100).fill(0);
+                this.resize();
+            }
+            resize() {
+                this.canvas.width = this.canvas.offsetWidth;
+                this.canvas.height = this.canvas.offsetHeight;
+            }
+            add(v) {
+                this.pts.push(v); this.pts.shift();
+                const {ctx, canvas:c} = this;
+                ctx.clearRect(0,0,c.width,c.height);
+                ctx.beginPath(); ctx.strokeStyle = this.color; ctx.lineWidth = 2;
+                const range = Math.max(...this.pts) - Math.min(...this.pts) || 1;
+                this.pts.forEach((p,i) => {
+                    const x = (i/99) * c.width;
+                    const y = c.height - ((p - Math.min(...this.pts)) / range) * c.height;
+                    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+                });
+                ctx.stroke();
+            }
+        }
+        const waves = { eda: new MiniWave('c-eda', '#00f2ff'), bvp: new MiniWave('c-bvp', '#10b981'), temp: new MiniWave('c-temp', '#f59e0b'), acc: new MiniWave('c-acc', '#8b5cf6') };
+
+        // MTL Chart (V2.1)
+        const pCtx = document.getElementById('performanceChart').getContext('2d');
+        let perfChart = new Chart(pCtx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [
+                    { label: 'Stress Recall', data: [], borderColor: '#00f2ff', tension: 0.3, pointRadius: 0, borderWidth: 3 },
+                    { label: 'Emotion Acc', data: [], borderColor: '#10b981', tension: 0.3, pointRadius: 0, borderWidth: 2 },
+                    { label: 'Fatigue Acc', data: [], borderColor: '#8b5cf6', tension: 0.3, pointRadius: 0, borderWidth: 2 }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                scales: {
+                    x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#666', font: {size: 8}} },
+                    y: { grid: { color: 'rgba(255,255,255,0.05)' }, min: 0, max: 1, ticks: { color: '#666' } }
+                },
+                plugins: { legend: { display: true, labels: { color: '#94a3b8', font: { size: 10 } } } }
+            }
+        });
+
+        // Data Update Loop
+        async function update() {
+            // 1. Telemetry
+            fetch('/api/telemetry')
+                .then(r => r.json()).then(tData => {
+                    waves.eda.add(tData.eda); waves.bvp.add(tData.bvp); waves.temp.add(tData.temp);
+                    waves.acc.add(Math.sqrt(tData.acc[0]**2 + tData.acc[1]**2 + tData.acc[2]**2));
+                    document.getElementById('uplink-status').innerText = "STABLE";
+                    document.getElementById('uplink-status').style.color = "var(--success)";
+                }).catch(() => {
+                    document.getElementById('uplink-status').innerText = "OFFLINE";
+                    document.getElementById('uplink-status').style.color = "var(--danger)";
+                });
+
+            // 2. MTL Logs
+            fetch('/api/logs')
+                .then(r => r.json()).then(lData => {
+                    const logs = lData.logs;
+                    const term = document.getElementById('terminal');
+                    const isAtBottom = term.scrollHeight - term.clientHeight <= term.scrollTop + 50;
+                    term.innerText = logs;
+                    if (isAtBottom) term.scrollTop = term.scrollHeight;
+
+                    // MTL Structured Parsing (Case Insensitive to be safe)
+                    const stressMatches = logs.match(/STRESS_RECALL: (\d\.\d+)/g);
+                    const emotionMatches = logs.match(/EMOTION_ACC: (\d\.\d+)/g);
+                    const fatigueMatches = logs.match(/FATIGUE_ACC: (\d\.\d+)/g);
+                    const anomalyMatches = logs.match(/STRESS_ACC: (\d\.\d+)/g);
+
+                    if (stressMatches) {
+                        const sVals = stressMatches.map(m => parseFloat(m.split(': ')[1]));
+                        const eVals = emotionMatches ? emotionMatches.map(m => parseFloat(m.split(': ')[1])) : [];
+                        const fVals = fatigueMatches ? fatigueMatches.map(m => parseFloat(m.split(': ')[1])) : [];
+                        
+                        const latestS = sVals[sVals.length - 1];
+                        document.getElementById('m-stress').innerText = (latestS * 100).toFixed(1) + "%";
+                        if (eVals.length) document.getElementById('m-emotion').innerText = (eVals[eVals.length-1] * 100).toFixed(1) + "%";
+                        if (fVals.length) document.getElementById('m-fatigue').innerText = (fVals[fVals.length-1] * 100).toFixed(1) + "%";
+                        if (anomalyMatches) document.getElementById('m-anomaly').innerText = parseFloat(anomalyMatches[anomalyMatches.length-1].split(': ')[1]).toFixed(4);
+
+                        if (perfChart.data.datasets[0].data.length < sVals.length) {
+                            perfChart.data.labels = sVals.map((_, i) => i);
+                            perfChart.data.datasets[0].data = sVals;
+                            perfChart.data.datasets[1].data = eVals;
+                            perfChart.data.datasets[2].data = fVals;
+                            perfChart.update('none');
+                        }
+                    }
+                });
+        }
+
+        async function runAudit() {
+            const btn = document.querySelector('.btn-audit');
+            const res = document.getElementById('audit-result');
+            btn.innerText = "AUDITING BRAIN...";
+            try {
+                const logs = document.getElementById('terminal').innerText;
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({logs: logs.slice(-4000)})
+                });
+                const data = await response.json();
+                res.innerText = data.analysis;
+            } catch (e) { res.innerText = "Audit Failed: Connection Error"; }
+            btn.innerText = "Analyze Brain Progress";
+        }
+
+        setInterval(update, 500);
+        setInterval(() => { document.getElementById('timestamp').innerText = new Date().toLocaleTimeString(); }, 1000);
+    </script>
+</body>
+</html>

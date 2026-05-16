@@ -1,0 +1,7 @@
+data/
+models/
+__pycache__/
+*.txt
+*.keras
+*.h5
+.ipynb_checkpoints/
