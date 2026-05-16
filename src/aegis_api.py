@@ -146,7 +146,7 @@ class AegisHandler(http.server.SimpleHTTPRequestHandler):
 class AegisTCPServer(socketserver.TCPServer):
     allow_reuse_address = True
 
-PORT = 8080
+PORT = 8000
 print(f"Starting Aegis API on port {PORT}...")
 with AegisTCPServer(("", PORT), AegisHandler) as httpd:
     httpd.serve_forever()
